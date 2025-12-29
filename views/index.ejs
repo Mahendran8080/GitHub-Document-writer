@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Doc Agent</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-blue-400">🤖 AI Documentation</h1>
+        
+        <div class="bg-gray-800 p-6 rounded-lg mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input id="owner" type="text" placeholder="GitHub Username" class="bg-gray-700 p-2 rounded">
+                <input id="repo" type="text" placeholder="Repository Name" class="bg-gray-700 p-2 rounded">
+                <input id="token" type="password" placeholder="GitHub Token" class="bg-gray-700 p-2 rounded md:col-span-2">
+            </div>
+            <button onclick="start()" id="btn" class="mt-4 w-full bg-blue-600 p-2 rounded font-bold">Start Documenting</button>
+        </div>
+
+        <div id="progressCont" class="mb-4 hidden">
+            <div class="flex justify-between text-sm mb-1"><span id="msg">Ready</span><span id="pct">0%</span></div>
+            <div class="w-full bg-gray-700 h-2 rounded-full"><div id="bar" class="bg-blue-500 h-2 rounded-full w-0"></div></div>
+        </div>
+
+        <div id="console" class="bg-black p-4 h-64 overflow-y-auto font-mono text-sm text-green-400 border border-gray-700"></div>
+    </div>
+
+    <script>
+        const socket = io();
+        const log = (m) => {
+            const d = document.createElement('div'); d.textContent = `> ${m}`;
+            const c = document.getElementById('console'); c.appendChild(d); c.scrollTop = c.scrollHeight;
+        };
+
+        socket.on('log', m => log(m));
+        socket.on('progress', d => {
+            document.getElementById('progressCont').classList.remove('hidden');
+            document.getElementById('bar').style.width = `${d.percent}%`;
+            document.getElementById('pct').textContent = `${d.percent}%`;
+            document.getElementById('msg').textContent = d.message;
+        });
+
+        async function start() {
+            const btn = document.getElementById('btn');
+            document.getElementById('console').innerHTML = "";
+            btn.disabled = true; btn.innerText = "Running...";
+
+            await fetch('/run-agent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    owner: document.getElementById('owner').value,
+                    repo: document.getElementById('repo').value,
+                    token: document.getElementById('token').value
+                })
+            });
+
+            btn.disabled = false; btn.innerText = "Start Documenting Another Repo";
+        }
+    </script>
+</body>
+</html>
