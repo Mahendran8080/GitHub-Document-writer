@@ -11,7 +11,7 @@ export async function getAllRepoFiles(owner, repo, token, path = '') {
         const items = Array.isArray(data) ? data : [data];
 
         for (const item of items) {
-            // Ignore docs, hidden files, and dependencies
+            
             if (item.path.startsWith('docs') || item.name.startsWith('.') || item.name === 'node_modules') continue;
 
             if (item.type === 'dir') {
